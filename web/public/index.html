@@ -16,8 +16,8 @@
 
       <form id="instructionForm" class="panel">
         <label>
-          你的称呼
-          <input name="bossName" placeholder="例如：老板 / 王总" />
+          老板姓名/来源
+          <input name="bossName" placeholder="例如：老板 / 钉钉群 / 项目会议" />
         </label>
 
         <div class="grid">
@@ -25,9 +25,9 @@
             项目
             <select name="project">
               <option>总管</option>
-              <option>数码描稿调色</option>
+              <option>数码</option>
               <option>短剧</option>
-              <option>跨境电商</option>
+              <option>跨境</option>
               <option>炒股AI</option>
               <option>消息中转</option>
             </select>
@@ -35,9 +35,10 @@
           <label>
             优先级
             <select name="priority">
-              <option>P0</option>
-              <option selected>P1</option>
-              <option>P2</option>
+              <option>P0-紧急</option>
+              <option selected>P1-重要</option>
+              <option>P2-正常</option>
+              <option>P3-待办</option>
             </select>
           </label>
         </div>
@@ -48,8 +49,8 @@
         </label>
 
         <label>
-          附件/文件路径/链接
-          <input name="attachmentOrPath" placeholder="可选，例如 E:\短剧\..." />
+          附件/路径
+          <input name="attachmentPath" placeholder="可选，例如 E:\短剧\..." />
         </label>
 
         <label class="inline">

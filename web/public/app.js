@@ -11,6 +11,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form).entries());
   data.needDingTalkReply = data.needDingTalkReply === "on";
+  data.source = data.bossName || "web-form";
   if (!data.instruction?.trim()) {
     setStatus("请填写指令内容。", true);
     return;

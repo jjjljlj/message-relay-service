@@ -12,8 +12,11 @@ const dataDir = process.env.MESSAGE_RELAY_DATA_DIR
   : rootDir;
 const queueDir = join(dataDir, "queues", "inbound");
 const queueFile = join(queueDir, "instructions.jsonl");
+const logsDir = join(dataDir, "logs");
+const accessLogFile = join(logsDir, "web-inbound-access.log");
+const failureLogFile = join(logsDir, "failures.log");
 const port = Number(process.env.PORT || process.env.MESSAGE_RELAY_PORT || 8790);
-const accessToken = String(process.env.MESSAGE_RELAY_ACCESS_TOKEN || "local-test").trim();
+const accessToken = String(process.env.MESSAGE_RELAY_ACCESS_TOKEN || "local-dev-token").trim();
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -33,6 +36,11 @@ function sendJson(res, status, payload) {
 
 function sanitizeText(value, limit = 2000) {
   return String(value ?? "").trim().slice(0, limit);
+}
+
+async function appendLog(file, payload) {
+  await mkdir(logsDir, { recursive: true });
+  await appendFile(file, `${JSON.stringify(payload)}\n`, "utf8");
 }
 
 async function readJson(req) {
@@ -55,13 +63,14 @@ async function saveInstruction(payload, req) {
   const instruction = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
-    source: sanitizeText(payload.source || "web-form", 120),
+    source: sanitizeText(payload.source || payload.bossName || "web-form", 120),
     bossName: sanitizeText(payload.bossName, 120),
     project: sanitizeText(payload.project, 80),
     priority: sanitizeText(payload.priority || "P1", 20),
     needDingTalkReply: Boolean(payload.needDingTalkReply),
     instruction: sanitizeText(payload.instruction, 4000),
-    attachmentOrPath: sanitizeText(payload.attachmentOrPath, 1200),
+    attachmentPath: sanitizeText(payload.attachmentPath || payload.attachmentOrPath, 1200),
+    attachmentOrPath: sanitizeText(payload.attachmentPath || payload.attachmentOrPath, 1200),
     status: "new",
     userAgent: sanitizeText(req.headers["user-agent"], 300)
   };
@@ -80,6 +89,13 @@ async function handleApi(req, res, url) {
     if (req.method === "POST" && url.pathname === "/api/instructions") {
       assertAccess(req, url);
       const saved = await saveInstruction(await readJson(req), req);
+      await appendLog(accessLogFile, {
+        time: new Date().toISOString(),
+        method: req.method,
+        path: url.pathname,
+        status: 200,
+        instructionId: saved.id
+      });
       sendJson(res, 200, { ok: true, id: saved.id, createdAt: saved.createdAt });
       return;
     }
@@ -87,8 +103,20 @@ async function handleApi(req, res, url) {
       sendJson(res, 200, { ok: true, queueFile });
       return;
     }
+    await appendLog(accessLogFile, {
+      time: new Date().toISOString(),
+      method: req.method,
+      path: url.pathname,
+      status: 404
+    });
     sendJson(res, 404, { error: "API not found" });
   } catch (error) {
+    await appendLog(failureLogFile, {
+      time: new Date().toISOString(),
+      channel: "web-form",
+      path: url.pathname,
+      reason: error.message
+    });
     sendJson(res, error.statusCode || 500, { error: error.message });
   }
 }
@@ -118,6 +146,33 @@ async function serveStatic(req, res, url) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+    try {
+      assertAccess(req, url);
+    } catch (error) {
+      await appendLog(accessLogFile, {
+        time: new Date().toISOString(),
+        method: req.method,
+        path: url.pathname,
+        status: error.statusCode || 401
+      });
+      res.writeHead(error.statusCode || 401, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end("<h1>访问口令不正确</h1><p>请使用项目总管提供的完整回复入口链接。</p>");
+      return;
+    }
+  }
+  if (req.method === "GET" && !url.pathname.startsWith("/api/")) {
+    await appendLog(accessLogFile, {
+      time: new Date().toISOString(),
+      method: req.method,
+      path: url.pathname,
+      status: 200
+    });
+  }
   if (url.pathname.startsWith("/api/")) {
     await handleApi(req, res, url);
     return;

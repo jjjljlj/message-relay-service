@@ -61,7 +61,7 @@ if ([string]::IsNullOrWhiteSpace($replyUrl)) {
   $replyUrl = [Environment]::GetEnvironmentVariable($config.report.replyUrlEnv, "Process")
 }
 if ([string]::IsNullOrWhiteSpace($replyUrl)) {
-  $replyUrl = "http://127.0.0.1:8787/?token=local-dev-token"
+  $replyUrl = "http://127.0.0.1:8790/?token=local-dev-token"
 }
 $content = $content.Replace("{{INSTRUCTION_FORM_URL}}", $replyUrl).Replace("{{REPLY_URL}}", $replyUrl)
 $outboxPath = Join-Path $projectRoot $config.report.dingtalkDryRunOutboxPath

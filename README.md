@@ -57,8 +57,10 @@ message-relay-service/
     processed/
   scripts/
     send-dingtalk-report.ps1
-    web-inbound-server.js
     send-report.ps1
+  web/
+    instruction-server.mjs
+    public/
   templates/
     project-report.md
     test-ping.md
@@ -85,13 +87,13 @@ logs/dingtalk-dry-run-outbox.log
 不会上传公网，只在本机打开：
 
 ```powershell
-C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe C:\Users\Administrator\Documents\Codex\2026-07-01\new-chat\outputs\message-relay-service\scripts\web-inbound-server.js
+C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe C:\Users\Administrator\Documents\Codex\2026-07-01\new-chat\outputs\message-relay-service\web\instruction-server.mjs
 ```
 
 打开表单：
 
 ```text
-http://127.0.0.1:8787/?token=local-dev-token
+http://127.0.0.1:8790/?token=local-dev-token
 ```
 
 提交后保存到：

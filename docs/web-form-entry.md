@@ -18,7 +18,7 @@
 本地服务文件：
 
 ```text
-scripts/web-inbound-server.js
+web/instruction-server.mjs
 ```
 
 本地队列位置：
@@ -30,7 +30,7 @@ queues/inbound/instructions.jsonl
 本地打开地址：
 
 ```text
-http://127.0.0.1:8787/?token=local-dev-token
+http://127.0.0.1:8790/?token=local-dev-token
 ```
 
 说明：`local-dev-token` 只用于本地 MVP。后续公网部署必须换成老板确认的随机口令，并只放环境变量。
@@ -54,13 +54,13 @@ http://127.0.0.1:8787/?token=local-dev-token
 使用项目内置 Node 运行：
 
 ```powershell
-C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe C:\Users\Administrator\Documents\Codex\2026-07-01\new-chat\outputs\message-relay-service\scripts\web-inbound-server.js
+C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe C:\Users\Administrator\Documents\Codex\2026-07-01\new-chat\outputs\message-relay-service\web\instruction-server.mjs
 ```
 
 打开：
 
 ```text
-http://127.0.0.1:8787/?token=local-dev-token
+http://127.0.0.1:8790/?token=local-dev-token
 ```
 
 ## 如何提交测试指令

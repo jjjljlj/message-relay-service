@@ -33,7 +33,7 @@
   },
   "webForm": {
     "host": "127.0.0.1",
-    "port": 8787,
+    "port": 8790,
     "accessTokenEnv": "MESSAGE_FORM_TOKEN",
     "defaultLocalToken": "local-dev-token",
     "instructionsQueuePath": "queues/inbound/instructions.jsonl",
