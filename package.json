@@ -1,0 +1,13 @@
+{
+  "name": "message-relay-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node web/instruction-server.mjs",
+    "dev": "node web/instruction-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

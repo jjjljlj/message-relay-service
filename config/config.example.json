@@ -1,0 +1,58 @@
+{
+  "mode": "DRY_RUN",
+  "defaultChannel": "dingtalk",
+  "channels": {
+    "dingtalk": {
+      "enabled": true,
+      "webhookEnv": "DINGTALK_WEBHOOK",
+      "secretEnv": "DINGTALK_SECRET",
+      "messageType": "markdown"
+    },
+    "feishu": {
+      "enabled": false,
+      "webhookEnv": "FEISHU_WEBHOOK",
+      "secretEnv": "FEISHU_SECRET",
+      "messageType": "interactive"
+    },
+    "pushplus": {
+      "enabled": true,
+      "tokenEnv": "PUSHPLUS_TOKEN",
+      "endpoint": "http://www.pushplus.plus/send",
+      "template": "txt",
+      "channel": "wechat"
+    },
+    "wechatWorkBot": {
+      "enabled": false,
+      "webhookEnv": "WECHAT_WORK_BOT_WEBHOOK"
+    },
+    "genericWebhook": {
+      "enabled": false,
+      "webhookEnv": "MESSAGE_RELAY_WEBHOOK"
+    },
+    "serverChan": {
+      "enabled": false,
+      "sendKeyEnv": "SERVERCHAN_SENDKEY"
+    },
+    "wxPusher": {
+      "enabled": false,
+      "appTokenEnv": "WXPUSHER_APP_TOKEN"
+    }
+  },
+  "report": {
+    "defaultTitle": "项目总管汇报",
+    "templatePath": "templates/project-report.md",
+    "replyUrlEnv": "MESSAGE_REPLY_URL",
+    "dingtalkDryRunOutboxPath": "logs/dingtalk-dry-run-outbox.log",
+    "dryRunOutboxPath": "logs/dry-run-outbox.log",
+    "failureLogPath": "logs/failures.log",
+    "inboundQueuePath": "queues/inbound"
+  },
+  "webForm": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "accessTokenEnv": "MESSAGE_FORM_TOKEN",
+    "defaultLocalToken": "local-dev-token",
+    "instructionsQueuePath": "queues/inbound/instructions.jsonl",
+    "accessLogPath": "logs/web-inbound-access.log"
+  }
+}

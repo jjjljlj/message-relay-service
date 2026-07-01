@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>项目总管指令入口</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p>Message Relay</p>
+        <h1>项目总管指令入口</h1>
+        <span>用于从钉钉汇报链接进入，提交项目指令到总管队列。</span>
+      </section>
+
+      <form id="instructionForm" class="panel">
+        <label>
+          你的称呼
+          <input name="bossName" placeholder="例如：老板 / 王总" />
+        </label>
+
+        <div class="grid">
+          <label>
+            项目
+            <select name="project">
+              <option>总管</option>
+              <option>数码描稿调色</option>
+              <option>短剧</option>
+              <option>跨境电商</option>
+              <option>炒股AI</option>
+              <option>消息中转</option>
+            </select>
+          </label>
+          <label>
+            优先级
+            <select name="priority">
+              <option>P0</option>
+              <option selected>P1</option>
+              <option>P2</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          指令内容
+          <textarea name="instruction" rows="7" required placeholder="例如：短剧优先把 SH09 做出口型样片，完成后发路径给我。"></textarea>
+        </label>
+
+        <label>
+          附件/文件路径/链接
+          <input name="attachmentOrPath" placeholder="可选，例如 E:\短剧\..." />
+        </label>
+
+        <label class="inline">
+          <input type="checkbox" name="needDingTalkReply" checked />
+          处理后需要钉钉回复
+        </label>
+
+        <button type="submit">提交给项目总管</button>
+        <p id="status" class="status" aria-live="polite"></p>
+      </form>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
