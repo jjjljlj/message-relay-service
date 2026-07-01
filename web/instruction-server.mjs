@@ -81,11 +81,39 @@ async function saveInstruction(payload, req) {
   }
   await mkdir(queueDir, { recursive: true });
   await appendFile(queueFile, `${JSON.stringify(instruction)}\n`, "utf8");
+  console.log(`[instruction] ${instruction.createdAt} ${instruction.project} ${instruction.priority} ${instruction.id}`);
   return instruction;
+}
+
+async function listInstructions(limit = 50) {
+  try {
+    const content = await readFile(queueFile, "utf8");
+    return content
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((line) => {
+        try {
+          return JSON.parse(line);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+      .slice(0, limit);
+  } catch {
+    return [];
+  }
 }
 
 async function handleApi(req, res, url) {
   try {
+    if (req.method === "GET" && url.pathname === "/api/instructions") {
+      assertAccess(req, url);
+      const limit = Math.min(Number(url.searchParams.get("limit") || 50), 200);
+      sendJson(res, 200, { ok: true, instructions: await listInstructions(limit) });
+      return;
+    }
     if (req.method === "POST" && url.pathname === "/api/instructions") {
       assertAccess(req, url);
       const saved = await saveInstruction(await readJson(req), req);
