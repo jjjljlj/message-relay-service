@@ -21,7 +21,7 @@
 
 ## 回复入口
 
-- 老板可通过 Web 表单提交确认、补充或新指令：`{{INSTRUCTION_FORM_URL}}`
+- 老板可通过 Web 表单提交确认、补充或新指令：`https://message-relay-service.onrender.com/?token=local-dev-token`
 
 ## 附件或路径
 
