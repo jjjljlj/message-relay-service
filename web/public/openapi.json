@@ -1,0 +1,207 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Codex Project Manager Relay",
+    "version": "0.2.0",
+    "description": "Submit mobile ChatGPT instructions into the desktop Codex project-manager relay queue."
+  },
+  "servers": [
+    {
+      "url": "https://message-relay-service.onrender.com",
+      "description": "Render relay service"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "RelayToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Relay-Token"
+      }
+    },
+    "schemas": {
+      "InstructionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bossName": {
+            "type": "string",
+            "description": "Short source name, for example mobile-chatgpt."
+          },
+          "source": {
+            "type": "string",
+            "description": "Instruction source."
+          },
+          "project": {
+            "type": "string",
+            "description": "Target project name, for example project-manager, short-drama, style-platform, designer, model-images, pattern-making, ecommerce, stock-ai, or message-relay."
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority level such as P0, P1, P2, or P3."
+          },
+          "needDingTalkReply": {
+            "type": "boolean",
+            "description": "Whether the owner explicitly requests DingTalk reply."
+          },
+          "instruction": {
+            "type": "string",
+            "description": "The instruction for the project manager.",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "attachmentPath": {
+            "type": "string",
+            "description": "Optional local path, public URL, or note about attached material.",
+            "maxLength": 1200
+          }
+        },
+        "required": [
+          "instruction"
+        ]
+      },
+      "InstructionSubmitResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "StatusRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "read",
+              "doing",
+              "done",
+              "rejected"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "handledBy": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "RelayToken": []
+    }
+  ],
+  "paths": {
+    "/api/instructions": {
+      "post": {
+        "operationId": "submitInstruction",
+        "summary": "Submit an instruction to desktop Codex",
+        "description": "Use this when the owner gives a task from mobile ChatGPT. The response only confirms the task was queued.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instruction queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionSubmitResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listInstructions",
+        "summary": "List recent relay instructions",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent instructions"
+          }
+        }
+      }
+    },
+    "/api/instructions/{instructionId}/status": {
+      "post": {
+        "operationId": "updateInstructionStatus",
+        "summary": "Update instruction status",
+        "parameters": [
+          {
+            "name": "instructionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status updated"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getRelayHealth",
+        "summary": "Check relay health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service health"
+          }
+        }
+      }
+    }
+  }
+}
